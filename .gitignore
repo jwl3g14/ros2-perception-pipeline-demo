@@ -28,5 +28,8 @@ models/*.onnx
 
 # Environment (local paths)
 .env
+
+# Downloaded weights
+external_data/
 *.mov
 *.mp4

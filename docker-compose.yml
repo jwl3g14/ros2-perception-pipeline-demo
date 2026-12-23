@@ -1,39 +1,27 @@
+# Runs on any Linux machine with Docker. Add the other files for more hardware:
+#   docker-compose.gpu.yml     NVIDIA GPU
+#   docker-compose.webcam.yml  USB webcam
 services:
   ros2:
     build:
       context: ./docker
-      dockerfile: Dockerfile
     container_name: ros_demo
-
-    # GPU access (modern syntax)
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
     environment:
-      - NVIDIA_VISIBLE_DEVICES=all
-      - NVIDIA_DRIVER_CAPABILITIES=all
-      - DISPLAY=${DISPLAY}
+      - DISPLAY=${DISPLAY:-:0}
       - QT_X11_NO_MITSHM=1
-
-    # Webcam access
-    devices:
-      - /dev/video0:/dev/video0
-
-    # For GUI (Gazebo, RViz) - X11 forwarding
+      # Without a GPU, YOLO and MiDaS compete for the same cores and slow each other down
+      # more than 10x unless each is held to one thread
+      - OMP_NUM_THREADS=1
     volumes:
-      # Source code (synced via git)
+      # Source code
       - ./src:/ros_ws/src
-      # Local data in repo (small files)
+      # Test images
       - ./data:/ros_ws/data
-      # Model weights
+      # Drinks model
       - ./models:/ros_ws/models
-      # Large datasets (external path from .env)
-      - ${ROS_DEMO_DATA}:/ros_ws/external_data
-      # X11 socket for GUI (Gazebo, RViz)
+      # Weights downloaded on first run (YOLOv8n, MiDaS), kept between runs
+      - ${ROS_DEMO_DATA:-./external_data}:/ros_ws/external_data
+      # X11 socket for GUI (Gazebo, rqt)
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
 
     # Network mode for ROS2 discovery

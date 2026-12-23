@@ -1,0 +1,6 @@
+# USB webcam, for source:=webcam.
+#   docker compose -f docker-compose.yml -f docker-compose.webcam.yml up -d
+services:
+  ros2:
+    devices:
+      - /dev/video0:/dev/video0
