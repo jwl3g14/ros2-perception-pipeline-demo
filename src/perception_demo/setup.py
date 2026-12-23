@@ -16,9 +16,9 @@ setup(
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='Jin Wei Lim',
-    maintainer_email='jin@example.com',
-    description='YOLO-based object detection for ROS2',
-    license='MIT',
+    maintainer_email='jwl3g14@users.noreply.github.com',
+    description='Camera-to-grasp perception pipeline for ROS 2',
+    license='Apache-2.0',
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [

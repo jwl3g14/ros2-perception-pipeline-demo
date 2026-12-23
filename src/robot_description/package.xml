@@ -4,8 +4,8 @@
   <name>robot_description</name>
   <version>0.1.0</version>
   <description>Robot arm with camera for Gazebo simulation</description>
-  <maintainer email="jin@example.com">Jin Wei Lim</maintainer>
-  <license>MIT</license>
+  <maintainer email="jwl3g14@users.noreply.github.com">Jin Wei Lim</maintainer>
+  <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
