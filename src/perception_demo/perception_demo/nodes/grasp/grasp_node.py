@@ -145,18 +145,9 @@ class GraspPredictorNode(Node):
             class_name = detection3d.results[0].hypothesis.class_id
             confidence = detection3d.results[0].hypothesis.score
 
-        # Determine grasp type based on object dimensions
-        width, height, depth = obj_dimensions
-
-        if width > self.gripper_max_width:
-            # Object too wide for side grasp, try top
-            grasp_type = 'top'
-        elif height > 1.5 * width:
-            # Tall object (can, bottle) - side grasp
-            grasp_type = 'side'
-        else:
-            # Default to side grasp
-            grasp_type = 'side'
+        # Side grasp by default; from the top if the object is too wide for the gripper
+        width, height, _ = obj_dimensions
+        grasp_type = 'top' if width > self.gripper_max_width else 'side'
 
         # Compute grasp position (offset from object center)
         if grasp_type == 'side':

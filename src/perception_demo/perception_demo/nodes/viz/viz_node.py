@@ -16,6 +16,8 @@ Usage:
   ros2 run perception_demo viz_node
 """
 
+from collections import OrderedDict
+
 import cv2
 import numpy as np
 import rclpy
@@ -35,6 +37,8 @@ COLORS = [
     (255, 0, 255),  # Magenta
     (0, 255, 255),  # Yellow
 ]
+
+FRAME_HISTORY = 3  # Seconds of camera frames to keep
 
 
 class VizNode(Node):
@@ -66,6 +70,11 @@ class VizNode(Node):
         self.objects = None     # Detection3DArray
         self.grasps = None      # PoseArray
 
+        # Recent camera frames by timestamp. Results arrive later than the frame they were
+        # computed from, so they are drawn on that frame rather than on the newest one.
+        self.frames = OrderedDict()
+        self.objects_image = None
+
         # Image subscribers
         self.create_subscription(Image, '/camera/image_raw',
                                   self.raw_callback, 10)
@@ -92,6 +101,10 @@ class VizNode(Node):
             self.raw_image = self.bridge.imgmsg_to_cv2(msg, desired_encoding='bgr8')
         except Exception as e:
             self.get_logger().warn(f'Raw image error: {e}')
+            return
+        self.frames[self.stamp(msg)] = self.raw_image
+        while abs(next(iter(self.frames))[0] - msg.header.stamp.sec) > FRAME_HISTORY:
+            self.frames.popitem(last=False)
 
     def depth_callback(self, msg: Image):
         try:
@@ -101,9 +114,14 @@ class VizNode(Node):
 
     def objects_callback(self, msg: Detection3DArray):
         self.objects = msg
+        self.objects_image = self.frames.get(self.stamp(msg))
 
     def grasps_callback(self, msg: PoseArray):
         self.grasps = msg
+
+    @staticmethod
+    def stamp(msg) -> tuple:
+        return (msg.header.stamp.sec, msg.header.stamp.nanosec)
 
     def project_to_2d(self, point_3d) -> tuple:
         """Project 3D point to 2D image coordinates."""
@@ -119,7 +137,7 @@ class VizNode(Node):
         if self.raw_image is None:
             return self.create_placeholder('Waiting for camera...')
 
-        img = self.raw_image.copy()
+        img = (self.raw_image if self.objects_image is None else self.objects_image).copy()
 
         # Draw objects (from Detection3DArray)
         if self.objects is not None:
@@ -127,8 +145,8 @@ class VizNode(Node):
                 color = COLORS[i % len(COLORS)]
                 self.draw_object(img, obj, color)
 
-        # Draw grasps
-        if self.grasps is not None:
+        # Draw grasps, once they have caught up with the objects
+        if self.objects and self.grasps and self.stamp(self.grasps) == self.stamp(self.objects):
             for i, grasp in enumerate(self.grasps.poses):
                 color = COLORS[i % len(COLORS)]
                 self.draw_grasp_from_pose(img, grasp, color)
@@ -168,6 +186,8 @@ class VizNode(Node):
         # Draw label
         if obj.results:
             label = obj.results[0].hypothesis.class_id
+            if obj.id:
+                label += f' #{obj.id}'
             conf = obj.results[0].hypothesis.score
             text = f'{label} ({conf:.2f})'
             cv2.rectangle(img, (x1, y1 - 22), (x1 + len(text) * 8 + 5, y1), color, -1)
@@ -179,10 +199,9 @@ class VizNode(Node):
         cv2.putText(img, dim_text, (x1, y2 + 15),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.4, (255, 255, 0), 1)
 
-        # Draw 3D position
-        pos_text = f'({pos[0]:.2f},{pos[1]:.2f},{pos[2]:.2f})'
-        cv2.putText(img, pos_text, (x1, y2 + 30),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.35, (200, 200, 200), 1)
+        # Draw distance from the camera
+        cv2.putText(img, f'{pos[2]:.2f} m', (x1, y2 + 30),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.4, (200, 200, 200), 1)
 
     def draw_grasp_from_pose(self, img: np.ndarray, grasp_pose, color: tuple):
         """Draw grasp point from PoseArray."""

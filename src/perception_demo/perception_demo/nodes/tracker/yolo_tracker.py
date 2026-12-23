@@ -160,9 +160,10 @@ class YoloTrackerNode(Node):
                 detection.bbox.size_x = float(x2 - x1)
                 detection.bbox.size_y = float(y2 - y1)
 
-                # Class, confidence, and track ID in class_id
+                # Class, confidence and track ID
+                detection.id = str(track_id)
                 hypothesis = ObjectHypothesisWithPose()
-                hypothesis.hypothesis.class_id = f'{self.model.names[cls]}:ID={track_id}'
+                hypothesis.hypothesis.class_id = self.model.names[cls]
                 hypothesis.hypothesis.score = float(conf)
                 detection.results.append(hypothesis)
 
@@ -180,7 +181,7 @@ class YoloTrackerNode(Node):
         n_tracks = len(detection_array.detections)
         if n_tracks > 0:
             track_ids_str = ', '.join(
-                d.results[0].hypothesis.class_id for d in detection_array.detections
+                f'{d.results[0].hypothesis.class_id} #{d.id}' for d in detection_array.detections
             )
             self.get_logger().info(f'Tracking {n_tracks}: {track_ids_str}')
 
