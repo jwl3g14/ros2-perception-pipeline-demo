@@ -21,7 +21,7 @@ class SimCameraNode(BaseCameraNode):
         from rclpy.node import Node
         Node.__init__(self, 'camera_node')
 
-        self.declare_parameter('image_path', '/ros_ws/data/test_images/fridge_drinks.jpg')
+        self.declare_parameter('image_path', '/ros_ws/data/test_images/shelf_soft_drinks.jpg')
         self.declare_parameter('publish_rate', 1.0)
 
         image_path = self.get_parameter('image_path').value

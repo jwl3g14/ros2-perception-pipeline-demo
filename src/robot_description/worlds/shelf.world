@@ -2,6 +2,13 @@
 <sdf version="1.6">
   <world name="shelf_world">
 
+    <!-- Open with the arm and the front of the shelf in view -->
+    <gui>
+      <camera name="user_camera">
+        <pose>-1.15 -1.75 1.45 0 0.32 0.83</pose>
+      </camera>
+    </gui>
+
     <!-- Lighting -->
     <include>
       <uri>model://sun</uri>
