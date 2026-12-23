@@ -37,9 +37,9 @@ This is a phone photo of a shop fridge going through the same nodes (`source:=im
 | Validation mAP50-95 | 0.883 |
 | Validation precision / recall | 0.859 / 0.900 |
 
-Those scores are on the dataset's own validation split. A real shelf is harder. In the photo above the model finds 11 of the 16 front bottles, but names only 4 of those 11 correctly. Six are brands it never saw in training, such as F&N and A&W, and it gives them the closest name it knows. Fixing that takes photos from the actual store.
+Those scores are on the dataset's own validation split. A real shelf is harder. In the photo above the model finds 11 of the 16 front bottles, but names only 4 of those 11 correctly. Six are from brands it never saw in training (F&N, A&W and Sting), so it gives them the closest name it knows. Fixing that takes photos from the actual store.
 
-The geometry holds up better. With `depth_scale` set from the known height of one bottle (about 23 cm), the bottles come out 20 to 26 cm tall and 7 to 9 cm wide, at 0.70 to 0.94 m.
+The geometry holds up better. With `depth_scale` set so that a typical 500 ml bottle is about 23 cm tall, the individual bottles come out 20 to 26 cm tall and 7 to 9 cm wide, at 0.70 to 0.94 m.
 
 ## Quick start
 
