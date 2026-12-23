@@ -46,10 +46,10 @@ class VizNode(Node):
         # Parameters
         self.declare_parameter('cell_width', 320)
         self.declare_parameter('cell_height', 240)
-        self.declare_parameter('fx', 600.0)
-        self.declare_parameter('fy', 600.0)
-        self.declare_parameter('cx', 320.0)
-        self.declare_parameter('cy', 240.0)
+        self.declare_parameter('fx', 381.36)
+        self.declare_parameter('fy', 381.36)
+        self.declare_parameter('cx', 320.5)
+        self.declare_parameter('cy', 240.5)
 
         self.cell_width = self.get_parameter('cell_width').value
         self.cell_height = self.get_parameter('cell_height').value

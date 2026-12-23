@@ -6,7 +6,8 @@ Combines 2D detections with depth to produce complete 3D object state.
 
 Subscribes:
   /tracks (Detection2DArray) - tracked objects with bounding boxes
-  /depth/raw (Image, 32FC1) - raw depth values
+  /depth/raw (Image, 32FC1) - MiDaS relative inverse depth, or metric depth from
+    an RGB-D camera with inverse_depth:=false
 
 Publishes:
   /objects (Detection3DArray) - complete 3D object state:
@@ -64,10 +65,15 @@ class ObjectEstimatorNode(Node):
         # Parameters
         self.declare_parameter('detection_topic', '/tracks')
         self.declare_parameter('depth_topic', '/depth/raw')
-        self.declare_parameter('fx', 600.0)  # Camera focal length x
-        self.declare_parameter('fy', 600.0)  # Camera focal length y
-        self.declare_parameter('cx', 320.0)  # Principal point x
-        self.declare_parameter('cy', 240.0)  # Principal point y
+        # Camera intrinsics. Defaults: the Gazebo camera (640x480, 80 deg horizontal FOV)
+        self.declare_parameter('fx', 381.36)
+        self.declare_parameter('fy', 381.36)
+        self.declare_parameter('cx', 320.5)
+        self.declare_parameter('cy', 240.5)
+        # True for MiDaS, whose output grows as things get closer. False for metric depth.
+        self.declare_parameter('inverse_depth', True)
+        # Inverse depth: distance in meters to the closest point in view, which MiDaS cannot know.
+        # Metric depth: meters per unit.
         self.declare_parameter('depth_scale', 1.0)
 
         detection_topic = self.get_parameter('detection_topic').value
@@ -76,6 +82,7 @@ class ObjectEstimatorNode(Node):
         self.fy = self.get_parameter('fy').value
         self.cx = self.get_parameter('cx').value
         self.cy = self.get_parameter('cy').value
+        self.inverse_depth = self.get_parameter('inverse_depth').value
         self.depth_scale = self.get_parameter('depth_scale').value
 
         # CV Bridge
@@ -113,17 +120,14 @@ class ObjectEstimatorNode(Node):
         # Convert depth image - expecting 32FC1 raw depth
         depth_map = self.bridge.imgmsg_to_cv2(depth_msg, desired_encoding='32FC1')
 
-        # Normalize depth (MiDaS outputs relative depth)
-        depth_max = depth_map.max()
-        if depth_max > 0:
-            depth_normalized = depth_map / (depth_max + 1e-6)
-        else:
-            depth_normalized = depth_map
+        # Scale inverse depth so the closest pixel is 1
+        if self.inverse_depth:
+            depth_map = depth_map / max(float(depth_map.max()), 1e-6)
 
         # Estimate 3D state for each detection
         objects = []
         for detection in detection_msg.detections:
-            obj = self.estimate_object_state(detection, depth_normalized, depth_map)
+            obj = self.estimate_object_state(detection, depth_map)
             if obj is not None:
                 objects.append(obj)
 
@@ -180,8 +184,7 @@ class ObjectEstimatorNode(Node):
                         for o in objects]
             self.get_logger().info(f'Objects: {", ".join(obj_strs)}')
 
-    def estimate_object_state(self, detection, depth_normalized: np.ndarray,
-                              depth_raw: np.ndarray) -> Optional[ObjectState]:
+    def estimate_object_state(self, detection, depth_map: np.ndarray) -> Optional[ObjectState]:
         """Estimate complete 3D object state from detection and depth."""
         # Extract 2D bbox
         bbox = detection.bbox
@@ -195,10 +198,12 @@ class ObjectEstimatorNode(Node):
         x2 = int(cx + w/2)
         y2 = int(cy + h/2)
 
-        # Get depth at object center (normalized for position calculation)
-        depth = self.get_depth_at_bbox(depth_normalized, [x1, y1, x2, y2])
+        # Get depth at object center
+        depth = self.get_depth_at_bbox(depth_map, [x1, y1, x2, y2])
         if depth <= 0:
             return None
+        if self.inverse_depth:
+            depth = 1.0 / depth  # 1 at the closest point in view, larger further away
 
         # 3D position from center
         position = self.pixel_to_3d(cx, cy, depth)

@@ -49,10 +49,10 @@ class GraspPredictorNode(Node):
         # Parameters
         self.declare_parameter('objects_topic', '/objects')
         self.declare_parameter('gripper_max_width', 0.1)  # 10cm
-        self.declare_parameter('fx', 600.0)  # For 2D projection
-        self.declare_parameter('fy', 600.0)
-        self.declare_parameter('cx', 320.0)
-        self.declare_parameter('cy', 240.0)
+        self.declare_parameter('fx', 381.36)  # For 2D projection
+        self.declare_parameter('fy', 381.36)
+        self.declare_parameter('cx', 320.5)
+        self.declare_parameter('cy', 240.5)
 
         objects_topic = self.get_parameter('objects_topic').value
         self.gripper_max_width = self.get_parameter('gripper_max_width').value
