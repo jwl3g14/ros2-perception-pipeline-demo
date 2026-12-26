@@ -1,8 +1,8 @@
-# ROS 2 Perception Pipeline Demo
+# ROS 2 Perception Pipeline
 
 A ROS 2 Humble pipeline that goes from camera images to grasp points. It detects and tracks objects on a shelf, estimates depth from the single camera, and works out where each object is, how big it is, and where a gripper should take it.
 
-![Left: a simulated robot arm moves its wrist camera past a shelf of cans. Right: the pipeline's output on that camera, with a numbered box, size, distance and grasp point on each can.](docs/demo.gif)
+![Left: a simulated robot arm moves its wrist camera past a shelf of cans. Right: the pipeline's output on that camera, with a numbered box, size, distance and grasp point on each can.](docs/pipeline.gif)
 
 *Left: the arm in Gazebo. Right: `/viz/overlay`, what the pipeline makes of the arm's camera. Numbers stay with the cans as the camera moves. Yellow marks a side grasp, magenta a grasp from the top for objects wider than the gripper. Detection is stock YOLOv8n, mistakes included: it briefly takes the lower shelf for a dining table.*
 
@@ -51,7 +51,7 @@ cd ros2-perception-pipeline-demo
 
 xhost +local:docker          # let the container open windows
 docker compose up -d --build
-docker exec -it ros_demo bash
+docker exec -it ros2-perception bash
 
 # Inside the container
 colcon build --base-paths src
@@ -60,13 +60,13 @@ source install/setup.bash
 
 With an NVIDIA GPU and the Container Toolkit, start it with `docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build` instead. For a webcam, add `-f docker-compose.webcam.yml`.
 
-**Simulated arm.** Run each command in its own terminal (`docker exec -it ros_demo bash`):
+**Simulated arm.** Run each command in its own terminal (`docker exec -it ros2-perception bash`):
 
 ```bash
 ros2 launch robot_description simulation.launch.py world:=realistic
-ros2 launch perception_demo perception.launch.py
+ros2 launch perception_pipeline perception.launch.py
 ros2 run rqt_image_view rqt_image_view /viz/overlay
-ros2 run perception_demo teleop_node    # move the arm
+ros2 run perception_pipeline teleop_node    # move the arm
 ```
 
 | Keys | Joint |
@@ -80,7 +80,7 @@ ros2 run perception_demo teleop_node    # move the arm
 **Photo of a shelf.** No simulator needed:
 
 ```bash
-ros2 launch perception_demo perception.launch.py source:=image
+ros2 launch perception_pipeline perception.launch.py source:=image
 ros2 run rqt_image_view rqt_image_view /viz/overlay
 ```
 
@@ -114,7 +114,7 @@ The first run downloads the YOLOv8n and MiDaS weights. On four CPU cores without
 | `depth_scale` | Distance in meters to the closest point in view |
 | `image_path` | Photo for `source:=image` |
 
-Nodes can also run on their own with `ros2 run perception_demo <node>`. For example, `ros2 run perception_demo tracker_node --ros-args -p tracker:=bytetrack` switches the tracker, `inverse_depth:=false` lets `object_estimator_node` take metric depth from an RGB-D camera, and `gripper_max_width` sets the gripper for `grasp_node`.
+Nodes can also run on their own with `ros2 run perception_pipeline <node>`. For example, `ros2 run perception_pipeline tracker_node --ros-args -p tracker:=bytetrack` switches the tracker, `inverse_depth:=false` lets `object_estimator_node` take metric depth from an RGB-D camera, and `gripper_max_width` sets the gripper for `grasp_node`.
 
 ## Limitations
 
@@ -131,11 +131,11 @@ Nodes can also run on their own with `ros2 run perception_demo <node>`. For exam
 docker/                  image: ROS 2 Humble, Gazebo Classic, PyTorch
 data/test_images/        photos of shop shelves
 models/cold_drinks.pt    YOLOv8n fine-tuned on drinks
-src/perception_demo/     the pipeline: one folder per node, launch file, tests
+src/perception_pipeline/ the pipeline: one folder per node, launch file, tests
 src/robot_description/   4-joint arm with a wrist camera, shelf worlds, ros2_control setup
 ```
 
-Run the tests with `colcon test --base-paths src --packages-select perception_demo` and see the results with `colcon test-result --verbose`.
+Run the tests with `colcon test --base-paths src --packages-select perception_pipeline` and see the results with `colcon test-result --verbose`.
 
 ## License
 

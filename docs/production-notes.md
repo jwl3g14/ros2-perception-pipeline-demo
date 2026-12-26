@@ -1,4 +1,4 @@
-# From demo to production
+# Taking it to production
 
 This repository covers the perception loop. A robot that restocks real shelves needs more around it. These notes sketch how the pieces would fit together, and which of them exist here.
 
@@ -31,7 +31,7 @@ Low-confidence detections go to a person for review. Reviewed cases and failures
 
 ## Component choices
 
-| Component | This demo | Production |
+| Component | This project | Production |
 |---|---|---|
 | Depth | MiDaS, relative depth from one camera | RGB-D camera, metric depth |
 | Object pose | Box and depth, assumed upright | FoundationPose, PoseCNN or DenseFusion |

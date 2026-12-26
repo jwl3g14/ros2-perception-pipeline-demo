@@ -5,7 +5,7 @@ services:
   ros2:
     build:
       context: ./docker
-    container_name: ros_demo
+    container_name: ros2-perception
     environment:
       - DISPLAY=${DISPLAY:-:0}
       - QT_X11_NO_MITSHM=1
@@ -20,7 +20,7 @@ services:
       # Drinks model
       - ./models:/ros_ws/models
       # Weights downloaded on first run (YOLOv8n, MiDaS), kept between runs
-      - ${ROS_DEMO_DATA:-./external_data}:/ros_ws/external_data
+      - ${PERCEPTION_DATA:-./external_data}:/ros_ws/external_data
       # X11 socket for GUI (Gazebo, rqt)
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
 
