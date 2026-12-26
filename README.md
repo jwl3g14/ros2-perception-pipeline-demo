@@ -46,8 +46,8 @@ The geometry holds up better. With `depth_scale` set so that a typical 500 ml bo
 You need Linux and Docker. A GPU is optional.
 
 ```bash
-git clone https://github.com/jwl3g14/ros2-perception-pipeline-demo.git
-cd ros2-perception-pipeline-demo
+git clone https://github.com/jwl-robotics/ros2-perception-pipeline.git
+cd ros2-perception-pipeline
 
 xhost +local:docker          # let the container open windows
 docker compose up -d --build
